@@ -1,0 +1,601 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><title>DUST//RIFT · Siam Overdrive</title><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#12191e;color:#fff;font:14px 'Segoe UI',Tahoma,sans-serif;user-select:none;--acid:#e2ff42}#view{position:fixed;inset:0;width:100%;height:100%;cursor:none}
+#ui{pointer-events:none;position:fixed;inset:0;background:linear-gradient(#07172466,transparent 16%),radial-gradient(ellipse at 50% 45%,transparent 48%,#00102330 92%,#00091873);text-shadow:0 2px 5px #000b}
+#top,#info,#dial,#mapwrap,#tips,#msg,#pause,#hurt,#aim{position:absolute}
+#top{left:3vw;top:4vh;display:grid;grid-template-columns:auto auto;column-gap:10px;align-items:center}
+#mark{grid-row:span 2;width:33px;height:36px;background:var(--acid);clip-path:polygon(32% 0,100% 0,82% 26%,44% 26%,37% 37%,83% 37%,44% 100%,0 100%,16% 75%,35% 75%,43% 63%,0 63%)}
+h1{font:italic 1000 clamp(18px,1.6vw,29px)/1 'Arial Black',Arial;margin:0;letter-spacing:-.8px}em{color:var(--acid)}small{font:700 11px/1.6 Consolas,monospace;letter-spacing:1.4px}
+#info{top:4vh;right:3vw;text-align:right;font-weight:600}#info b{font:italic 900 20px Arial;margin-left:12px;color:var(--acid)}
+#dial{bottom:5vh;right:3vw;text-align:right;width:198px}#speed{font:italic 1000 62px/.9 Arial;letter-spacing:-3px;margin-right:7px}
+.row{display:flex;justify-content:space-between;align-items:center;margin:7px 0 4px}
+.meter{height:8px;transform:skew(-22deg);background:#12202cc9;box-shadow:0 1px 5px #10182760}.meter div{height:100%;background:repeating-linear-gradient(to right,var(--acid) 0px,var(--acid) 17px,transparent 17px,transparent 20px)}#nitro{background:#67efff;height:4px}
+#mapwrap{left:3vw;bottom:5vh}#map{display:block;width:clamp(165px,15vw,245px);border-bottom:2px solid var(--acid);background:#0d1821cc;clip-path:polygon(0 0,92% 0,100% 12%,100% 100%,0 100%)}#area{font-weight:600;margin-bottom:5px}
+#tips,#msg{left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#tips{bottom:2.2vh;background:#0a121bd6;padding:9px 16px;border-bottom:2px solid #e2ff42;font-size:13px}kbd{display:inline-block;padding:1px 5px;margin:1px 4px 1px 7px;border:1px solid #fff6;border-radius:3px;color:#fff;font:700 12px/1.4 Consolas}
+#msg{top:14%;font-weight:700;font-size:17px;color:var(--acid)}
+#aim{width:28px;height:28px;transform:translate(-50%,-50%);border-radius:100%;border:2px solid #fffd;filter:drop-shadow(0 1px 2px #111);display:grid;place-items:center}
+#aim:after{content:'';width:4px;height:4px;border-radius:100%;background:var(--acid)}#aim:before{content:'';position:absolute;width:38px;height:2px;background:linear-gradient(to right,white 23%,transparent 23% 77%,white 77%)}
+#hurt{inset:0;box-shadow:inset 0 0 120px #ff3918;opacity:0}
+#pause,#load{position:fixed;inset:0;display:grid;place-items:center;background:#060e1ab5;backdrop-filter:blur(8px);z-index:10}#pause[hidden],#ui[hidden],#load[hidden]{display:none}
+article{padding:30px 38px;background:#0c1722ef;border-left:4px solid var(--acid);max-width:94vw;max-height:96vh;overflow:auto}
+h2{font:italic 1000 34px Arial;margin:0 0 14px}section{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}p{color:#c4d4df}button{color:#111921;background:var(--acid);border:none;padding:8px 20px;font:700 15px 'Segoe UI',Tahoma;cursor:pointer}button+button{background:#344451;color:white;margin-left:10px}
+@media(max-width:1050px){#tips{bottom:1vh;font-size:12px}#mapwrap,#dial{bottom:8vh;transform:scale(.8)}#mapwrap{transform-origin:bottom left}#dial{transform-origin:bottom right}}
+#atlas{position:fixed;inset:0;display:grid;place-items:center;background:#050d16e8;z-index:12;backdrop-filter:blur(12px)}#atlas[hidden]{display:none}#atlas main{width:min(96vw,165vh,1550px)}#atlas header{display:flex;align-items:center;justify-content:space-between;margin:0 0 1vh}#atlas h2{margin:0;font-size:clamp(18px,2vw,35px)}#atlas aside{display:grid;grid-template-columns:minmax(0,1fr) 23%;gap:15px}#atlasView{width:100%;background:#101e29;cursor:crosshair}#places{display:flex;flex-flow:column;gap:.6vh;justify-content:space-evenly}#places button{flex:1;display:block;text-align:left;margin:0;background:#182b39;color:#e6f0f5;font-size:clamp(11px,1.77vh,19px);padding:.45vh 1vw}#places button:hover{color:#131a22;background:#ddff52}#atlas footer{padding-top:1vh;color:#b7cbd7;font-size:clamp(10px,1.7vh,16px)}#atlas footer strong{color:#62e6eb}#atlas footer i{color:#ffa768}#area{background:#10202ac9;padding:3px 7px;width:max-content;font-size:13px}
+#surface{position:absolute;top:10.8vh;right:3vw;padding:6px 12px;background:#0c1722da;color:#ffebc5;border-right:3px solid #ffbe6b;font-weight:bold}#places button:nth-child(n+10){background:#204f50;color:#ffedcc}#places button:hover{background:var(--acid);color:#111}#places{gap:.32vh}#places button{padding:.14vh .9vw}#places{min-height:0}#tips{font-size:clamp(10px,1.05vw,14px)}#msg{background:#06151ea8;padding:5px 13px;font-size:clamp(12px,1.23vw,18px)}#msg:empty{display:none}body{--acid:#ffce65}#top{background:linear-gradient(100deg,#0a1827e3,#0b172a65);padding:11px 20px 10px 13px;border-left:2px solid var(--acid);border-radius:1px 5px 5px 1px;align-items:center;gap:3px 10px}#top small{font:700 10px Consolas;letter-spacing:1.98px;color:#e4eaf4}#mark{width:25px;height:30px}h1{font-size:clamp(14px,1.42vw,21px)}#info{font-size:13px;background:#0d1b29b8;padding:7px 14px;border-radius:3px}#mapwrap{opacity:.85}#map{width:clamp(153px,13.5vw,227px);border-bottom:2px solid var(--acid)}#area{background:#0b1929dd;font-size:12px}#dial small{letter-spacing:1px;white-space:nowrap}#speed{font-size:49px}#dial{width:194px;padding:10px 14px 14px;background:linear-gradient(0deg,#081729b8,transparent);border-radius:4px}#aim{width:18px;height:18px;border-width:1px}#aim:before{width:26px}#tips{background:#08152299;border:0;padding:5px 12px;border-radius:3px;font-size:clamp(10px,.93vw,14px)}kbd{font-size:11px;border-radius:3px}#places button:last-child{color:var(--acid);background:#2f3a42}#presets{display:flex;gap:5px;margin:16px 0 6px}#presets button{background:#243747;color:#c6d9ea;margin:0;font-size:14px;padding:9px 16px}#presets button[aria-pressed=true]{color:#10181b;background:#ffd075}#meter,#notice{position:fixed;background:#061121df;color:#ffe7b3;font:700 14px Consolas,Tahoma;padding:6px 12px;top:3vh;left:50%;transform:translateX(-50%);z-index:13}#meter{pointer-events:none}#savePhoto{margin-left:auto!important}#notice{top:44vh}#quality{color:var(--acid)}article{padding:20px 25px}section{gap:7px 24px}p{line-height:1.55}#kit{position:absolute;bottom:4.85vh;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:end;filter:drop-shadow(0 3px 6px #0007)}
+#kit>div{--accent:#ffe0a1;display:grid;align-items:center;grid-template-columns:28px 1fr;column-gap:8px;padding:7px 13px 9px 10px;background:linear-gradient(110deg,#081220f7,#102234df);position:relative;clip-path:polygon(9px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 9px);min-width:116px;border-top:1px solid #ffffff48}
+#kit svg{grid-row:span 2;width:28px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+#kit b{font:700 14px/1.35 "Segoe UI",Tahoma;color:#fff;white-space:nowrap;letter-spacing:.35px}
+#kit span{font:600 11px/1.45 "Segoe UI",Tahoma;white-space:nowrap;color:#c2cfdc}
+#kit span i{font-style:normal;color:var(--accent);margin-left:7px}
+#kit #novaSlot{--accent:#7beafa;min-width:161px;grid-template-columns:34px 1fr}
+#kit #novaSlot b{font:italic 900 15px/1.25 Arial}
+#kit #novaSlot span{font-size:12px}
+#kit #novaSlot svg{width:32px}
+#kit #novaSlot.charged{--accent:#ffda72;background:linear-gradient(110deg,#50390bf7,#201b13ed);border-color:#fbd672}
+#kit #novaSlot.charged svg{filter:drop-shadow(0 0 4px #ffaf0099)}
+#kit #novaSlot.shield{--accent:#75faff;background:linear-gradient(110deg,#045b80,#072443ee)}
+#kit #secondarySlot{--accent:#ffab73}
+#kit .lit{background:#714127ee}
+#kit .cool svg{opacity:.6}
+#kit.muted{opacity:.6}
+#kit u{position:absolute;bottom:0;left:0;right:6px;height:3px;background:#ffffff20}
+#kit u em{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left}
+#kit kbd{margin:0;font-weight:900;font-size:12px;padding:0 5px;color:#061224;background:var(--accent);border:none}
+#ward{position:absolute;inset:0;box-shadow:inset 0 0 7vh #1adfff4f;pointer-events:none}
+#aim.confirm{outline:2px dashed #ffe86c;outline-offset:5px}#aim.echo{outline:2px solid #83f7ff;outline-offset:11px}
+#tips{bottom:1vh;font-size:12px;padding:2px 8px;line-height:1.3}#specialHelp{color:#ffe19a;font-size:13px;margin-bottom:5px}
+#info small{letter-spacing:.65px}#pilot{color:#ffd472}
+@media(max-width:990px),(max-height:585px){#kit{transform:translateX(-50%) scale(.81);transform-origin:center bottom}#tips{font-size:10px}#kit>div{min-width:102px}}
+@media(max-width:740px){#kit{transform:translateX(-50%) scale(.69);bottom:1.2vh}#kit svg{display:none}#kit>div,#kit #novaSlot{grid-template-columns:1fr;min-width:auto}#tips{display:none}#mapwrap,#dial{transform:scale(.65);bottom:3vh}}.a0{background-image:url(./asset-1.jpg)}
+.a1{background-image:url(./asset-2.jpg)}
+.a2{background-image:url(./asset-3.jpg)}
+.a3{background-image:url(./asset-4.jpg)}
+.a4{background-image:url(./asset-5.jpg)}
+.a5{background-image:url(./asset-6.jpg)}
+@font-face{font-family:B;font-weight:400;src:url(./asset-7.woff2)}
+@font-face{font-family:T;font-weight:400;font-display:swap;src:url(./thai-1.ttf)}
+@font-face{font-family:T;font-weight:700;font-display:swap;src:url(./thai-2.ttf)}#garage{position:fixed;inset:0;background:radial-gradient(ellipse at 22% -10%,#372a26,transparent 59%),linear-gradient(135deg,#16191d,#090c10);z-index:30;color:#fff6e9;display:flex;flex-direction:column;font:clamp(12px,1vw,20px)/1.35 T,Tahoma;padding:2.4vh 3.6vw 3.5vh;overflow:auto;--paint:#ff8568}
+#garage[hidden]{display:none}
+#garage header{display:flex;align-items:center;gap:1.2vw;border-bottom:1px solid #ffffff29;padding-bottom:1.9vh;margin-bottom:2.6vh}
+#garage strong{font:italic 900 clamp(26px,2.55vw,52px)/1 'Arial Black',Arial;letter-spacing:-.065em}
+#garage header b{color:#b9ae9e;font:700 .82em Consolas;letter-spacing:.17em}
+#garage header div{margin-left:auto;color:#d3cec4;font-weight:bold}
+#garage header span,#crew span,#garage .badge,#garage .trigger{color:var(--paint)}
+.workbay{display:grid;grid-template-columns:1.25fr 1fr;gap:3.3vw;flex:1;min-height:0}
+#profile,#garage aside{min-height:0;display:flex;flex-direction:column}
+#portrait,.thumb{background-size:100% auto;background-repeat:no-repeat;aspect-ratio:3.23}
+#portrait{width:100%;flex:none;box-shadow:0 14px 38px #0006;border-bottom:3px solid var(--paint);clip-path:polygon(0 0,97% 0,100% 10%,100% 100%,0 100%)}
+#dossier{padding:1.8vh .6vw 1vh 0;overflow:auto;scrollbar-color:#776057 transparent;scrollbar-width:thin}
+#crew{display:flex;align-items:center;gap:1vw;margin-bottom:1vh}
+#crew h2{font:italic 1000 clamp(27px,3vw,76px)/1 Arial;letter-spacing:-.046em;margin:0}
+#crew b{display:block;font-size:1.1em}
+#stats{display:flex;gap:1.4vw;border-block:1px solid #fff2;padding:1vh 0;color:#acaeb3;align-items:center}
+#stats b{color:white;font:700 1.2em Consolas}
+#bio{color:#ccc3b8;margin:1.1vh 0}
+#skills>div{display:grid;grid-template-columns:2.1em 1fr;gap:.8vw;margin:1vh 0;color:#c7c8cb;line-height:1.5}
+#skills .badge{border:1px solid #ffffff42;font:bold 1.16em/1.75 Consolas;text-align:center;align-self:start}
+#skills b{color:#fff1dc;margin-right:.6em;font-size:1.04em}
+#skills .trigger{display:block;font-weight:bold;border-top:1px solid #ffffff25;padding-top:1vh}
+#garage .rail{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.3vh}
+#garage .rail b{font-size:1.24em}
+#garage .rail span{font: .91em T;color:#b3b5b8}
+#roster{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:.65vw;flex:1}
+#garage button,#garage select{margin:0;border:0;cursor:pointer;border-radius:0;box-shadow:none;transform:none}
+#garage .card{display:block;position:relative;background:#16191c;padding:0;overflow:hidden;min-width:0;color:#f8f6ed;filter:saturate(.74);transition:filter .15s;outline:1px solid #ffffff17}
+#garage .card:hover,#garage .card.active,#garage .card:focus-visible{outline:2px solid var(--car);filter:none}
+.card .thumb{position:absolute;top:50%;transform:translateY(-50%);width:100%;left:0;height:auto;background-size:100% auto}
+#garage .card b{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;color:inherit;font:italic 900 clamp(14px,1.35vw,30px)/1.6 Arial;padding:.1em .74em;background:linear-gradient(90deg,#111820ed,transparent 78%,#0c1018df)}
+#garage .card b span{font:normal .94em Consolas;color:var(--car)}
+#garage .active b{background:linear-gradient(90deg,var(--car) 0% 25%,transparent 58%,#0c1018db);color:#11151a}
+#garage .options{display:flex;gap:1vw;margin-top:2.2vh}
+#garage select,#launch{flex:1;min-width:0;background:#202327;border:1px solid #ffffff32;color:white;font:700 1.03em T;padding:.88em}
+#garage #launch{font:700 1.19em T;background:var(--paint);color:#0d1013;clip-path:polygon(6% 0,100% 0,100% 100%,0 100%,0 26%)}
+#garage #launch:hover{filter:brightness(1.14)}
+#kit #secondarySlot{--accent:#fff}
+#kit #novaSlot,#kit #novaSlot.charged{--accent:var(--driver)}
+#kit b,#kit #novaSlot b{font:700 14px/1.37 T,Tahoma}
+#prompt{position:absolute;bottom:calc(5vh + 62px);left:50%;transform:translateX(-50%);font:700 14px/1.4 T,Tahoma;white-space:nowrap;padding:4px 12px;background:#080e17ce;border-left:3px solid var(--driver)}
+#prompt:empty{display:none}
+@media(max-width:880px),(max-height:620px){#garage{padding:2vw}.workbay{gap:2vw}#garage header{margin-bottom:1vh}#stats{font-size:11px}#prompt{bottom:calc(5vh + 51px);font-size:12px}#garage select,#garage #launch{padding:.45em;font-size:12px}}
+@media(max-aspect-ratio:1/1){.workbay{display:block}#garage aside{min-height:650px}#garage header b{display:none}#garage .rail{margin-top:12px}#dossier{max-height:46vh}}
+
+
+#sight{position:absolute;left:50%;top:27%;transform:translateX(-50%);padding:3px 9px;background:#071326ca;color:#ffdaac;border-top:2px solid var(--driver);font:700 12px Consolas;letter-spacing:1px}#sight:empty{display:none}
+#specialHelp{max-width:690px;font-family:T,Tahoma;line-height:1.65}
+
+#damageLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.impact{position:absolute;left:0;top:0;white-space:nowrap;color:#fff6d9;font:italic 1000 clamp(23px,2.1vw,44px)/1 Arial,sans-serif;letter-spacing:-.035em;-webkit-text-stroke:3px #201613;paint-order:stroke fill;text-shadow:1px 3px 0 #181018,0 2px 7px #07090e;will-change:transform,opacity}
+.impact.heavy{font-size:clamp(32px,3.2vw,64px);color:#ffcf54}
+.impact.powered{color:#ff5b53;-webkit-text-stroke-color:#27090d;text-shadow:1px 3px #33090c,0 0 11px #ff311da6}
+.impact.shield{color:#81f6ff}
+#pickupNote,#powerTimer{font:700 15px/1.45 T,Tahoma;background:#07101def;padding:5px 13px;white-space:nowrap}
+#pickupNote{position:absolute;top:20%;left:50%;transform:translateX(-50%);color:var(--pickup);border-bottom:2px solid var(--pickup)}
+#powerTimer{color:#ff776e;position:absolute;bottom:calc(100% + 14px);right:0;border-right:3px solid #ff334d}
+#powerTimer:after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:#ff334d;transform:scaleX(var(--remaining));transform-origin:left}
+
+/* Round selection, live standings and result screen */
+#garage .modePicks{display:grid;grid-template-columns:1fr 1fr;gap:.75vw;margin-top:1.7vh}
+#garage [data-match]{display:flex;align-items:center;justify-content:center;gap:.64em;padding:.82em .3em;border:1px solid #ffffff32;background:#171c24;color:#cbd1dc;font:italic 900 clamp(13px,1.22vw,25px)/1 Arial}
+#garage [data-match] svg{width:1.38em;height:1.38em;fill:none;stroke:currentColor;stroke-width:2.1}
+#garage [data-match][aria-pressed=true]{color:var(--paint);background:color-mix(in srgb,var(--paint) 12%,#0d1118);border-color:var(--paint);box-shadow:inset 0 -2px var(--paint)}
+#garage [data-match]:hover{border-color:var(--paint)}
+#modeRule{font:700 .98em/1.55 T,Tahoma;color:#e7e4dd;margin-top:1vh}
+#garage .options{margin-top:1.1vh}
+#roundHud,#roundNotice{position:absolute;top:3.2vh;left:50%;transform:translateX(-50%);background:#09121ced;text-align:center}
+#roundHud{display:flex;flex-direction:column;padding:7px 24px;min-width:166px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+#roundName{font:700 11px/1.3 Consolas,monospace;color:var(--acid);letter-spacing:2px}
+#roundTime{font:900 clamp(25px,2.3vw,44px)/1.1 Consolas,monospace;letter-spacing:1px}
+#clockFill{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--acid);transform-origin:left}
+#roundHud.danger{--acid:#ff5c46;color:#ff8d76}
+#roundNotice{top:22%;padding:6px 14px;font:700 15px T,Tahoma;color:#ffcb90;border-left:3px solid #ff764c}
+#roundNotice:empty,#roundHud[hidden],#league[hidden],#results[hidden],.timed #bots,.timed #atlas footer,.watching #kit,.watching #dial,.watching #aim,.watching #sight,.watching #mapwrap,.watching #prompt,.watching #tips,.watching #surface{display:none}
+.timed #places{opacity:.55;pointer-events:none}
+.timed #msg{top:max(15vh,88px)}
+#league{position:absolute;right:3vw;top:calc(4vh + 53px);min-width:144px;background:#081019ba;border-top:1px solid #ffffff45;padding:4px 0}
+#league div{display:flex;justify-content:space-between;gap:1em;font:700 12px/1.8 Consolas,monospace;padding:0 10px;letter-spacing:.5px}
+#league .out{opacity:.52}
+.self{color:var(--driver);background:#ffffff12}
+#results{position:fixed;inset:0;z-index:28;background:#030913ae;display:grid;place-items:center;backdrop-filter:blur(7px);font:16px/1.45 T,Tahoma}
+#results article{width:min(94vw,570px);border:1px solid #ffffff30;border-top:3px solid var(--driver);background:linear-gradient(145deg,#252831,#0e1117 54%);padding:clamp(15px,3vh,33px) clamp(19px,3vw,38px);box-shadow:0 24px 80px #0009}
+#resultLabel{color:var(--driver);letter-spacing:.18em;font-size:14px}
+#resultTitle{font:900 clamp(26px,4.6vh,46px)/1.35 T,Tahoma;margin:.12em 0 .27em}
+#resultArt{background-size:100% auto;background-repeat:no-repeat;aspect-ratio:3.23;border-bottom:2px solid var(--driver)}
+#resultName{font-weight:bold;margin:12px 0;color:#ffe8c6;overflow-wrap:anywhere}
+#results table{border-collapse:collapse;width:100%;text-align:left;margin-bottom:19px;font:700 15px T,Tahoma}
+#results th,#results td{padding:6px 9px;border-bottom:1px solid #ffffff1f}
+#results th{font-size:13px;color:#b4b9c2}
+#results td:nth-last-child(-n+2),#results th:nth-last-child(-n+2){text-align:right}
+#results article>div:last-child{display:flex;gap:10px}
+#results button{flex:1;margin:0;padding:12px 7px;font:700 16px T,Tahoma}
+#backGarage{color:white;background:#2b353f}
+#rematch{background:var(--driver);color:#0b141c}
+@media(max-height:640px),(max-width:880px){#league{min-width:119px}#league div{font-size:10px}#roundHud{padding:4px 10px;min-width:130px}#roundName{font-size:9px}#garage [data-match]{padding:.48em .3em}#modeRule{font-size:11px}#results td{padding:3px 6px}}
+@media(max-width:670px){.timed #top{display:none}#roundHud{left:3vw;transform:none}#league{top:calc(4vh + 42px)}}
+.touch{--ml:max(12px,env(safe-area-inset-left));--mr:max(12px,env(safe-area-inset-right));--mb:max(12px,env(safe-area-inset-bottom));--mt:max(8px,env(safe-area-inset-top));-webkit-touch-callout:none;overscroll-behavior:none}
+.touch #view,#pad{touch-action:none}
+#pad{position:fixed;inset:var(--mt) var(--mr) var(--mb) var(--ml);z-index:6;pointer-events:none;--u:clamp(46px,14vmin,72px);user-select:none}
+#pad[hidden],#pad [hidden]{display:none}
+#pad button{position:absolute;pointer-events:auto;touch-action:none;padding:0;margin:0;width:var(--u);height:var(--u);display:grid;place-content:center;line-height:1.1;border:1px solid #fff9;border-radius:50%;font:bold 14px/1.15 T,Tahoma;background:#0c1726b8;color:white;box-shadow:0 2px 8px #0004,inset 0 0 10px #fff1;-webkit-tap-highlight-color:transparent;transform:none}
+#pad small{font:700 11px T;color:inherit}
+#pad #holdGame{right:0;top:0;border-radius:12px;width:44px;height:44px;font:900 21px Arial}
+#pad #driveStick{bottom:5px;left:2vw;width:calc(var(--u)*2.32);height:calc(var(--u)*2.32);background:radial-gradient(circle,#08142333,#10182488);display:block}
+#aim[hidden]{display:none}
+#driveStick:before{content:'▲';position:absolute;top:4%;left:0;width:100%;color:var(--driver)}
+#driveStick i{display:block;width:100%;height:100%;transform:scale(.44);border-radius:100%;background:#e6f2ff99;border:4px solid white}
+#pad #jumpBtn{left:calc(2vw + var(--u)*2.46);bottom:0}
+#pad #slideBtn{left:calc(2vw + var(--u)*2.46);bottom:calc(var(--u)*1.12)}
+#pad #fireBtn{right:2vw;bottom:0;width:calc(var(--u)*1.46);height:calc(var(--u)*1.46);font-size:20px;border:2px solid var(--driver);background:#151b25d6}
+#pad #skillBtn{right:calc(2vw + var(--u)*1.62);bottom:6px}
+#pad #ultBtn{right:calc(2vw + var(--u)*.75);bottom:calc(var(--u)*1.54);border-color:#ffb33d}
+#pad #fillBtn{right:0;top:54px;font-size:12px}
+#pad #ultBtn.ready,#pad button.down:not(#driveStick){background:var(--driver);color:#101721;box-shadow:0 0 14px var(--driver)}
+.touch :is(#kit,#tips,#top,#help,#mapwrap,#surface,#savePhoto,[data-preset="3"]){display:none!important}
+.touch #dial{left:var(--ml);right:auto;top:var(--mt);bottom:auto;width:128px;transform:none;background:#091322b8;padding:4px 8px;text-align:left;border-radius:6px}
+.touch #dial small{font-size:10px}
+.touch #speed{font-size:19px;letter-spacing:0}
+.touch #dial .row{margin:1px 0}
+.touch #info{right:calc(var(--mr) + 53px);top:var(--mt);font-size:12px}
+.touch #score{font-size:20px}
+.touch #roundHud{left:50%;transform:translateX(-50%);top:var(--mt)}
+.touch #league{top:calc(var(--mt) + 48px);right:var(--mr)}
+.touch #info{padding:4px 7px}
+.touch #mode{font-size:11px}
+.touch.watching #pad button:not(#holdGame){display:none}
+.touch #msg,.touch #prompt{bottom:var(--mb);top:auto;max-width:36vw;white-space:normal;font-size:12px;text-align:center}
+.touch #prompt{bottom:calc(var(--mb) + 31px)}
+.touch #pause article,.touch #results article{padding:12px 16px;max-height:88dvh;overflow:auto;touch-action:pan-y}
+.touch #pause section{display:block;font:14px T}
+.touch #pause button{font:14px T;padding:8px;margin:3px}
+.touch #garage{padding:var(--mt) var(--mr) var(--mb) var(--ml);touch-action:pan-y}
+.touch #garage .workbay{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.touch #garage aside{min-height:0;overflow:auto}
+.touch #garage header{padding-bottom:5px}
+.touch #garage .rail,.touch #bio{display:none}
+.touch #roster{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,minmax(47px,1fr));gap:6px;padding:3px;min-height:105px}
+.touch #garage .options,.touch #garage .modePicks{margin-top:6px;gap:5px}
+.touch #garage :is(select,#launch,[data-match]){min-height:41px;padding:3px;font-size:13px}
+.touch #garage #modeRule{min-height:0;margin:4px 0;line-height:1.25}
+.touch #garage .card b{font-size:13px}
+.touch #garage #dossier{max-height:none;touch-action:pan-y}
+@media(orientation:portrait){
+ .touch #garage .workbay{display:flex;flex-direction:column;gap:10px}
+ .touch #garage aside{flex:none;overflow:visible}
+ .touch #garage #profile{flex:1;min-height:185px}
+ .touch #garage #portrait{max-width:440px;margin:auto}
+ .touch #garage #roster{height:clamp(114px,20vh,200px);flex:none}
+ .touch #garage header div{font-size:10px}
+ .touch #garage header b,.touch #league{display:none}
+ .touch #roundHud{min-width:94px;left:54%;padding:6px}
+ .touch #info{top:calc(var(--mt) + 56px);right:var(--mr)}
+ .touch #dial{width:112px}
+ .touch #prompt,.touch #msg{max-width:88vw;bottom:calc(var(--mb) + 23vh)}
+ .touch #prompt{bottom:calc(var(--mb) + 29vh)}
+ .touch #pad{--u:clamp(44px,13vw,70px)}
+ .touch #pad #slideBtn{left:0;bottom:calc(var(--u)*2.62)}
+ .touch #pad #jumpBtn{left:calc(var(--u)*1.2);bottom:calc(var(--u)*2.62)}
+}
+#lobby{position:fixed;inset:0;display:block;z-index:38;background:radial-gradient(ellipse at 50% 38%,#4c241b,#0a101a 66%,#050810);color:#fff8ed;text-align:center;overflow:hidden;isolation:isolate;touch-action:manipulation}
+.pitScene{position:absolute;inset:0 0 31%;display:flex;gap:4px;justify-content:center;transform:skewX(-10deg);mask-image:linear-gradient(black 55%,transparent);-webkit-mask-image:linear-gradient(black 55%,transparent)}
+.pitScene i{position:relative;overflow:hidden;flex:none;width:39vw;background-size:0 0;background-color:#151924}
+.pitScene i:nth-child(2){width:39vw}
+.pitScene i:before{content:'';position:absolute;inset:0 -16%;background-image:inherit;background-size:max(106vw,216vh) auto;background-position:11% 0;background-repeat:no-repeat;transform:skewX(10deg);filter:saturate(1.22) contrast(1.07)}
+.pitScene i:nth-child(2):before{background-position:14% 100%}
+.pitScene i:last-child:before{background-position:17% 100%}
+#lobby:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#050913bb,transparent 16%,transparent 36%,#080e19a6 58%,transparent 82%),radial-gradient(ellipse at center,transparent 48%,#02040a99);z-index:1}
+.pitBar,.pitBrand,.pitFoot,#enterGarage{position:absolute;z-index:2}
+.pitBar,.pitFoot{font:700 clamp(10px,1.55vmin,17px) Consolas,monospace;letter-spacing:.17em;color:#eee7df}
+.pitBar{top:max(4vh,env(safe-area-inset-top));left:max(4vw,env(safe-area-inset-left));right:max(4vw,env(safe-area-inset-right));display:flex;align-items:center;justify-content:space-between;text-shadow:0 2px 5px black}
+.pitBar b,.pitFoot b,.pitTitle span{color:#ff5d30}
+.pitBar b{font:italic 1000 1.55em Arial;letter-spacing:-.03em}
+.pitBrand{top:53%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 .5vh 1vh #020405cc)}
+.pitTitle{font:italic 1000 min(15.5vw,20vh)/.95 'Arial Black',Arial,sans-serif;letter-spacing:-.084em;padding-right:.13em;white-space:nowrap;-webkit-text-stroke:.018em}
+.pitTitle span{display:inline-block;margin:0 .056em 0 .015em;letter-spacing:-.025em}
+.pitSub{display:flex;gap:1.25em;align-items:center;justify-content:center;font:900 italic min(3.3vw,4vh) Arial;letter-spacing:.38em;margin-top:.25em}
+.pitSub:before,.pitSub:after{content:'';width:14%;height:.12em;background:#ff5d30}
+#lobby #enterGarage{top:78%;left:50%;transform:translate(-50%,-50%);background:#ff693b;color:#140c08;display:flex;align-items:center;justify-content:center;gap:14px;min-width:clamp(205px,24vw,400px);margin:0;padding:0 32px;height:clamp(50px,9vh,86px);font:800 clamp(19px,3vmin,32px) T,Tahoma;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);border:0;border-radius:0;cursor:pointer;white-space:nowrap}
+#lobby #enterGarage:is(:hover,:focus-visible){background:#ffbc67}
+#lobby #enterGarage:active{background:white}
+.pitFoot{bottom:max(5vh,env(safe-area-inset-bottom));width:100%;color:#c4c5cc}
+.pitFoot b{margin:0 .9em}
+@media(orientation:portrait){
+ .pitScene{bottom:36%}.pitScene i{width:54vw}.pitScene i:nth-child(2){width:73vw}
+ .pitScene i:before{background-size:200vh auto;background-position:8% 0}
+ .pitScene i:nth-child(2):before{background-position:10% 100%}
+ .pitBar{letter-spacing:.05em}
+ .pitBrand{top:56%}.pitTitle{font-size:16vw}
+ #lobby #enterGarage{top:75%;height:60px}
+}
+#walletBox{width:min(420px,92vw);max-height:92dvh;background:#111923;color:#fff8ed;border:1px solid #46505a;border-top:4px solid #ff693b;padding:clamp(16px,4vh,30px);text-align:left;font:16px/1.45 T,Tahoma;touch-action:pan-y}
+#walletBox::backdrop{background:#02050ad9;backdrop-filter:blur(6px)}
+#walletBox h2{font:italic 900 28px Arial;margin:5px 0 20px}
+#walletBox small{font:bold 13px Consolas;letter-spacing:.06em}
+#walletBox span{color:#ff693b}
+#walletBox button,#walletBox input,#pairOpen{padding:12px;margin:0;width:100%;font:bold 16px T,Tahoma;transform:none;background:#202d3b;color:white;border:1px solid #465463;border-radius:6px}
+#walletBox #walletClose{position:absolute;right:10px;top:10px;width:42px;height:42px;font:24px Arial;padding:0;background:none;border:0}
+#walletBox .walletOption{display:flex;align-items:center;gap:10px;font:700 18px Arial}
+.walletOption b{background:#63ebb2;color:#10231d;padding:6px 10px;border-radius:9px;font:italic 1000 20px Arial}
+.walletOption small{margin-left:auto;color:#80ebbe}
+#walletBox p{font:15px/1.55 T,Tahoma;color:#c4d1dd;margin:14px 0}
+#walletBox #guestPlay{background:transparent;color:#ffd6bd}
+#walletBox #copyGame,#pairOpen{background:#ff7646;color:#101821;margin:8px 0 16px;display:block;text-align:center}
+#walletBox button:hover{border-color:#ff7947}
+#walletBox button:disabled{opacity:.55}
+#garage #walletBadge{font:700 12px monospace;background:#12372f;color:#8ffcd1;padding:7px 8px}
+#pairQR{max-width:100%;margin:auto;display:block}
+@media(max-width:550px){#garage header:has(#walletBadge:not([hidden])) div{display:none}#garage #walletBadge{margin-left:auto}}
+@media(max-height:475px){#walletBox h2{font-size:22px;margin-bottom:10px}#walletBox button{padding:8px}}
+
+#walletList{display:grid;gap:8px}#walletList .walletOption small{font:13px T,Tahoma;margin-left:auto;letter-spacing:0}#walletList .walletOption b{width:36px;flex:none;padding:6px 0}#walletBox .walletOption{font-size:16px;text-align:left}#walletBox .walletOption b{text-align:center} @media(max-height:500px){#walletBox{padding:12px 18px}#walletBox .walletOption{padding:5px 10px}#walletBox p{margin:6px 0;font-size:13px}#walletBox h2{margin:0 0 6px}}.touch .a0{background-image:url(./pilot-1.webp)}.touch .a2{background-image:url(./pilot-3.webp)}.touch .a3{background-image:url(./pilot-4.webp)}#garage #launch.loadingRace{background:linear-gradient(90deg,var(--paint) var(--loaded),#efe7db var(--loaded));font-size:clamp(12px,1.3vw,17px)} #garage[inert] #launch{animation:preparing .7s alternate infinite}@keyframes preparing{to{filter:brightness(1.5)}} </style></head><body><main id="garage">
+<header><strong>DUST<span>//</span>RIFT</strong><b>SIAM OVERDRIVE</b><div>โรงรถ　 /　 เลือกคู่หู　 <span id="count">01</span> / 04</div></header>
+<div class="workbay">
+<div id="profile">
+<div id="portrait"></div>
+<div id="dossier">
+<div id="crew"></div>
+<div id="stats"></div>
+<div id="bio"></div>
+<div id="skills"></div>
+</div>
+</div>
+<aside>
+<div class="rail"><b>รถและผู้ขับ</b><span>← ↑ ↓ →　เลือกคัน</span></div>
+<div id="roster"></div>
+<div class="modePicks" role="group" aria-label="เลือกโหมดแข่งขัน"><button type="button" data-match="deathmatch" aria-pressed="true"><svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="2"/><path d="M14 0v9m0 10v9M0 14h9m10 0h9"/></svg>Deathmatch</button><button type="button" data-match="royale" aria-pressed="false"><svg viewBox="0 0 28 28"><path d="M3 7l6 5 5-9 5 9 6-5-3 13H6zM7 24h14"/></svg>Battle Royale</button></div>
+<div id="modeRule" aria-live="polite"></div>
+<div class="options"><select id="raceMode" aria-label="โหมดอื่น ๆ"><option value="deathmatch" hidden>โหมดอื่น ๆ</option><option value="royale" hidden>โหมดอื่น ๆ</option><option value="battle">เดี่ยว · ไม่จับเวลา</option><option value="team">ทีม 2 ต่อ 2</option><option value="practice">ฝึกสกิล · Z เติมเกจ</option><option value="harbor">ฝึก · Rift Harbor</option><option value="explore">สำรวจสยาม</option></select>
+<button id="launch">ลงสนาม　↗</button></div>
+</aside></div>
+</main>
+<section id="lobby" aria-label="DUST//RIFT Lobby">
+ <div class="pitScene" aria-hidden="true"><i class="a2"></i><i class="a0"></i><i class="a3"></i></div>
+ <div class="pitBar"><span><b>///</b> BANGKOK &nbsp; / &nbsp; TH</span><span>13°44′ N &nbsp; 100°32′ E</span></div>
+ <div class="pitBrand">
+  <div class="pitTitle">DUST<span>//</span>RIFT</div>
+  <div class="pitSub">SIAM OVERDRIVE</div>
+ </div>
+ <button id="enterGarage" type="button" aria-haspopup="dialog"><svg width="23" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="M3 7L17 2v4M22 12h-6v4h6"/></svg>Connect Wallet</button>
+ <div class="pitFoot">DEATHMATCH <b>◆</b> BATTLE ROYALE</div>
+ <dialog id="walletBox" aria-labelledby="walletTitle">
+  <button id="walletClose" aria-label="ปิด">×</button>
+  <small>DUST<span>//</span>RIFT</small>
+  <h2 id="walletTitle">KUB Mainnet</h2>
+  <div id="walletList"><button class="walletOption" id="mmConnect"><b style="background:#ff9246">M</b> MetaMask <small>Chain ID 96</small></button></div>
+  <p id="walletNote" role="status">เชื่อมบัญชี MetaMask บน KUB Mainnet เกมจะขอเปลี่ยนหรือเพิ่มเครือข่ายเมื่อจำเป็น ไม่มีการโอนเงิน</p>
+  <div id="walletHelp" hidden><a id="pairOpen" target="_blank" rel="noopener noreferrer" href="https://metamask.io/download/">ติดตั้ง MetaMask</a></div>
+  <button id="guestPlay">เล่นแบบ Guest · ไม่เชื่อมกระเป๋า</button>
+ </dialog>
+</section>
+<script>
+(()=>{
+ const el=id=>document.getElementById(id),lobby=el('lobby'),bay=el('garage'),box=el('walletBox'),note=el('walletNote'),pick=el('mmConnect')
+ const network={chainId:'0x60',chainName:'KUB Mainnet',nativeCurrency:{name:'KUB',symbol:'KUB',decimals:18},rpcUrls:['https://rpc.kubchain.io'],blockExplorerUrls:['https://kubscan.com']}
+ const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1||navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches
+ const valid=a=>typeof a==='string'&&/^0x[0-9a-f]{40}$/i.test(a)&&!/^0x0{40}$/i.test(a)
+ const initial=note.textContent,badge=document.createElement('button')
+ badge.id='walletBadge';badge.hidden=true;bay.querySelector('header').append(badge)
+ let mm,other=false,epoch=0,detach=()=>{}
+ function discover({detail}){
+  if(typeof detail?.provider?.request!=='function')return
+  if(detail.info?.rdns==='io.metamask')mm=detail.provider
+  else other=true
+ }
+ window.addEventListener('eip6963:announceProvider',discover)
+ function find(){
+  window.dispatchEvent(new Event('eip6963:requestProvider'))
+  if(mm||other)return mm
+  try{
+   const eth=window.ethereum
+   return (eth?.providers||[eth]).find(p=>p?.isMetaMask&&typeof p.request==='function'&&!p.isRabby&&!p.isTrust&&!p.isTrustWallet&&!p.isBraveWallet&&!p.isCoinbaseWallet&&!p.isOkxWallet&&!p.isOKExWallet&&!p.isPhantom)
+  }catch{return null}
+ }
+ function disconnect(){
+  try{sessionStorage.removeItem('dust-mm')}catch{}
+  const clear=detach;detach=()=>{};clear()
+  badge.textContent='';badge.hidden=true
+ }
+ function attach(p,address){
+  disconnect()
+  function update(a){
+   if(!valid(a)){disconnect();return}
+   badge.textContent='KUB · '+a.slice(0,6)+'…'+a.slice(-4)+' ×'
+   badge.title='KUB Mainnet · ออกจากบัญชีในเกม';badge.hidden=false
+  }
+  const events={accountsChanged:accounts=>update(accounts?.[0]),chainChanged:id=>{if(Number(id)!==96)disconnect()},disconnect}
+  detach=()=>{for(const [name,fn] of Object.entries(events))p.removeListener?.(name,fn)}
+  for(const [name,fn] of Object.entries(events))p.on?.(name,fn)
+  update(address)
+  try{sessionStorage.setItem('dust-mm','yes')}catch{}
+ }
+ badge.onclick=disconnect
+ function enter(){
+  epoch++;box.close();bay.inert=false;lobby.remove()
+  window.removeEventListener('keydown',key,true)
+  window.removeEventListener('eip6963:announceProvider',discover)
+  bay.querySelector('.card.active')?.focus({preventScroll:true})
+ }
+ function show(){find();box.showModal()}
+ function key(e){
+  e.stopImmediatePropagation()
+  if(!box.open&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();if(!e.repeat)show()}
+ }
+ bay.inert=true
+ window.addEventListener('keydown',key,true)
+ el('enterGarage').onclick=show
+ el('walletClose').onclick=()=>box.close()
+ el('guestPlay').onclick=()=>{disconnect();enter()}
+ box.onclose=()=>{
+  if(!lobby.isConnected)return
+  epoch++;pick.disabled=false;el('walletHelp').hidden=true;note.textContent=initial
+ }
+ pick.onclick=async()=>{
+  const p=find()
+  if(!p){
+   el('walletHelp').hidden=false
+   if(mobile){
+    note.textContent='เปิดเกมในแอป MetaMask แล้วแตะเชื่อมต่ออีกครั้ง'
+    location.assign('https://link.metamask.io/dapp/dust-rift-siam-overdrive.stockerday.chatgpt.site/')
+   }else note.textContent='ไม่พบ MetaMask โปรดเปิดเกมในเบราว์เซอร์ที่ติดตั้งส่วนขยาย MetaMask แล้วลองอีกครั้ง'
+   return
+  }
+  const id=++epoch,active=()=>id===epoch&&box.open
+  const request=(method,params)=>{if(!active())throw Error();return p.request(params?{method,params}:{method})}
+  const onKub=async()=>Number(await request('eth_chainId'))===96
+  const switchChain=()=>request('wallet_switchEthereumChain',[{chainId:network.chainId}])
+  pick.disabled=true;el('walletHelp').hidden=true
+  try{
+   note.textContent='อนุมัติการเชื่อมบัญชีใน MetaMask'
+   const requested=await request('eth_requestAccounts')
+   if(!valid(requested?.[0]))throw Error()
+   if(!await onKub()){
+    if(!active())return
+    note.textContent='ยืนยันการเปลี่ยนไปใช้ KUB Mainnet ใน MetaMask'
+    try{await switchChain()}catch(e){
+     if(Number(e.code)!==4902&&Number(e.data?.originalError?.code)!==4902)throw e
+     if(!active())return
+     note.textContent='ยืนยันการเพิ่ม KUB Mainnet · Chain ID 96 ใน MetaMask'
+     await request('wallet_addEthereumChain',[network])
+     if(!await onKub())await switchChain()
+    }
+   }
+   const accounts=await request('eth_accounts')
+   if(!valid(accounts?.[0]))throw Error()
+   if(!await onKub()){if(active())note.textContent='ยังไม่ได้เลือก KUB Mainnet กรุณาตรวจเครือข่ายแล้วลองอีกครั้ง';return}
+   if(!active())return
+   attach(p,accounts[0]);enter()
+  }catch(e){
+   if(active())note.textContent=e.code===4001?'ยกเลิกแล้ว เลือก MetaMask เพื่อลองอีกครั้ง':e.code===-32002?'มีคำขอรออยู่ กรุณาเปิด MetaMask เพื่อตรวจสอบ':'เชื่อมต่อไม่ได้ กรุณาตรวจ MetaMask และเลือก KUB Mainnet'
+  }finally{if(active())pick.disabled=false}
+ }
+ const existing=find()
+ if(location.hash.startsWith('#drive-')||location.hash==='#explore'){
+  enter()
+  if(existing)Promise.all(['eth_accounts','eth_chainId'].map(method=>existing.request({method}))).then(([a,c])=>{if(valid(a?.[0])&&Number(c)===96&&sessionStorage.getItem('dust-mm')==='yes')attach(existing,a[0])}).catch(()=>{})
+ }
+})()
+</script>
+
+
+<canvas id="view"></canvas>
+<div id="notice" hidden>กำลังบันทึกภาพ 4K …</div><div id="meter" hidden>FPS</div><div id="ui"><div id="hurt"></div><div id="damageLayer"></div><div id="pickupNote" hidden></div><div id="top"><span id="mark"></span><h1>SIAM <em>OVERDRIVE</em></h1><small>TAB &nbsp;/&nbsp; GARAGE &nbsp; • &nbsp; <span id="pilot">PARALLAX</span></small></div>
+<div id="roundHud" hidden><span id="roundName"></span><b id="roundTime">03:00</b><i id="clockFill"></i></div><div id="league" hidden></div><div id="roundNotice"></div>
+<div id="info"><span id="mode"></span><b id="score">00</b><br><small id="help">M &nbsp; แผนที่ &nbsp; • &nbsp; ESC &nbsp; เมนู</small></div>
+<div id="mapwrap"><div id="area"></div><canvas id="map" width="448" height="300"></canvas></div>
+<div id="dial"><div id="powerTimer" hidden></div><span id="speed">0</span><small>KM/H</small><div class="row"><small>BOOST · SHIFT</small><small id="ammo"></small></div><div class="meter" style="height:4px"><div id="nitro"></div></div><div class="row"><small>HP</small><small id="health">100</small></div><div class="meter"><div id="hp"></div></div></div>
+<div id="ward" hidden></div>
+<div id="sight"></div><div id="prompt"></div><div id="kit">
+<div id="primarySlot"><svg viewBox="0 0 32 32"><path d="M4 9a10 10 0 0 1 10-7h4a10 10 0 0 1 10 10v8a12 10 0 0 1-24 0Z"/><path fill="currentColor" stroke="none" d="M6 13v-2a8 8 0 0 1 8-7v9Z"/><path d="M16 2v12M4 15h24"/></svg><b id="primaryName"></b><span>ซ้าย<i id="primaryStatus">พร้อม</i></span><u><em></em></u></div>
+<div id="secondarySlot"><svg viewBox="0 0 32 32"><path d="M4 9a10 10 0 0 1 10-7h4a10 10 0 0 1 10 10v8a12 10 0 0 1-24 0Z"/><path fill="currentColor" stroke="none" d="M26 13v-2a8 8 0 0 0-8-7v9Z"/><path d="M16 2v12M4 15h24"/></svg><b id="secondaryName"></b><span>ขวา<i id="secondaryStatus">พร้อม</i></span><u><em id="rocketFill"></em></u></div>
+<div id="novaSlot"><svg viewBox="0 0 36 36"><path d="M18 1 33 10 33 26 18 35 3 26 3 10Z"/><circle cx="18" cy="18" r="11" stroke-dasharray="13 4"/><path fill="var(--accent)" stroke="none" d="M20 6 10 20 17 19 16 30 26 15 19 16Z"/></svg><b id="ultName"></b><span><kbd>R</kbd><i id="ultStatus">พร้อม</i></span><u><em id="ultFill"></em></u></div>
+</div><div id="surface" hidden></div><div id="aim"></div><div id="msg"></div><div id="tips"><kbd>Tab</kbd> โรงรถ <kbd>WASD</kbd> ขับรถ <kbd>คลิก</kbd> ยิงตามหัวรถ <kbd>M</kbd> แผนที่ <kbd>C</kbd> กล้อง <kbd>N</kbd> หมุนดูรถ <kbd>K</kbd> ภาพ 4K <kbd>Y</kbd> FPS</div></div>
+<div id="results" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"><article><small id="resultLabel"></small><h2 id="resultTitle"></h2><div id="resultArt"></div><div id="resultName"></div><table><thead><tr><th>#</th><th>รถ</th><th>คิล</th><th id="resultColumn">ตาย</th></tr></thead><tbody id="resultRows"></tbody></table><div><button id="backGarage">กลับโรงรถ</button><button id="rematch">เล่นอีกครั้ง　↗</button></div></article></div>
+<div id="pause" hidden><article><small>RAMA I &nbsp; / &nbsp; BANGKOK</small><h2>SIAM <em>OVERDRIVE</em></h2>
+<div id="presets"><button data-preset="0">ประหยัด</button><button data-preset="1">อัตโนมัติ</button><button data-preset="2">สูง</button><button data-preset="3">4K UHD</button><button id="savePhoto">K　บันทึกภาพ 4K</button></div><small>Y　แสดง FPS และความละเอียด　•　4K ล็อกที่ 3840 × 2160 ใช้การ์ดจอสูง　•　ปุ่ม K ใช้ได้ทุกโหมด</small><p>U ขึ้นบันไดเลื่อน • O ขึ้น L3 • L โซนร้านค้า • P ทางลงที่จอดรถ • I ชั้น B1</p>
+<section><div><kbd>C</kbd> กล้องฝากระโปรง</div><div><kbd>0</kbd> หัวมุมสยาม</div><div><kbd>N</kbd> ลากเมาส์หมุนกล้อง</div><div>ล้อเมาส์ซูม กด N อีกครั้งเพื่อกลับ</div><div><kbd>M</kbd> แผนที่และย้ายจุด</div><div><kbd>4</kbd> ลองป้ายสะพาน FLIP 07</div><div><kbd>T</kbd> ไปทางขึ้นสกายวอล์ก</div><div><kbd>X</kbd> กระโดด ใช้บูสต์ 23%</div><div><kbd>W S</kbd> เร่ง / เบรกและถอย</div><div><kbd>A D</kbd> เลี้ยว</div><div><kbd>SHIFT</kbd> บูสต์</div><div><kbd>SPACE</kbd> ดริฟต์</div><div><kbd>คลิกซ้าย / J</kbd> ยิงต่อเนื่อง</div><div><kbd>คลิกขวา / E</kbd> สกิลประจำรถ</div><div><kbd>Q</kbd> มองหลัง <kbd>V</kbd> มองขึ้น</div><div><kbd>F</kbd> สโลว์โมชัน</div><div><kbd>B</kbd> สลับโหมดรถคู่แข่ง</div><div><kbd>Home</kbd> ย้ายรถกลับจุดเริ่ม</div><div><kbd>H</kbd> ซ่อนหน้าจอข้อมูล</div><div><kbd>G</kbd> คุณภาพภาพ <span id="quality"></span></div><div><kbd>R</kbd> อัลติเมต</div><div><kbd>Y</kbd> ดู FPS</div></section><div id="specialHelp"></div>
+<p><span id="pauseRule">ในโหมดต่อสู้ รถที่ถูกทำลายจะกลับมาใหม่</span><br>ขับผ่านไอเทมเพื่อเก็บ<br><b style="color:#50ff9a">✚ ฟื้นเลือด 36%</b>　<b style="color:#ff941a">ϟ อัลติ +25</b>　<b style="color:#ff5566">❯❯ ดาเมจ +50% นาน 12 วิ</b><br>อาคารสีน้ำตาลบนแผนที่ถล่มได้ ห้างและอาคารหลักคงโครงสร้างไว้</p>
+<button onclick="window.garageMenu()">โรงรถ　TAB</button><button id="resume">เล่นต่อ &nbsp; ESC</button><button id="bots"></button><button id="reset">สร้างฉากใหม่</button></article></div>
+<div id="atlas" hidden><main><header><h2>SIAM <em>DISTRICT</em> &nbsp; / &nbsp; 06</h2><span>เลือกจุดย้ายรถ</span><button id="closeMap">ปิดแผนที่ &nbsp; M</button></header><aside><canvas id="atlasView" width="1360" height="946"></canvas><div id="places"></div></aside><footer><b style="color:#50ff9a">✚ เลือด</b>　<b style="color:#ff941a">ϟ อัลติ</b>　<b style="color:#ff5566">❯❯ ดาเมจ</b>　 <strong>สีฟ้า ทางยกระดับ</strong> &nbsp; • &nbsp; <i>สีน้ำตาล ตึกที่ถล่มได้</i> &nbsp; • &nbsp; U บันไดเลื่อน   •   P ทางลง B1   •   4 สะพาน FLIP 07 &nbsp; • &nbsp; B สลับโหมดสำรวจ</footer></main></div>
+<div id="load"><h2>SIAM <em>OVERDRIVE</em></h2></div>
+<script>
+function showGameError(msg){
+ const a=document.getElementById('load')
+ const hint=/webgl.*(context|support|available)|creating webgl/i.test(msg)
+  ? 'สร้างภาพ 3D ไม่สำเร็จ กรุณาตรวจการรองรับ WebGL 2'
+  : 'เกมเกิดข้อผิดพลาด กด Ctrl + R เพื่อโหลดใหม่'
+ a.style.zIndex='40';a.hidden=false;a.textContent=hint+' • '+msg
+}
+window.addEventListener('error',e=>showGameError(e.message))
+</script>
+<script>(()=>{const engine="engine-1afd1f6fc3.js",urls={"asphalt_diff":"./asset-8.jpg","asphalt_nor_gl":"./asset-9.jpg","asphalt_rough":"./asset-10.jpg","clouds":"./asset-11.png","concrete_diff":"./asset-12.jpg","concrete_nor_gl":"./asset-13.jpg","dust":"./asset-14.png","fronts":"./asset-15.png","gallery":"./asset-16.png","leaves":"./asset-17.png","shops":"./asset-18.png","soi":"./asset-19.png"},pilots=[null,null,{"id":"kiln","number":3,"name":"KILN","title":"เตาเผาเคลื่อนที่","driver":"ติโต • ช่างหล่อระฆัง","lore":"ระฆังใบสุดท้ายของเมืองละลายติดอยู่ในเตา เขาเชื่อว่าถ้าหลอมมันอีกครั้ง เสียงจะเรียกคนที่หายไปกลับมา","vehicle":"รถหัวตัดสีแดงคล้ำ ปากเตาแทนกระจังหน้า ปล่องคู่พ่นสะเก็ดตามความร้อน","role":"ประชิด","hp":1450,"speedKmh":136,"agility":2,"passive":{"name":"อิฐทนไฟ","effect":"ไม่เสียพลังจากไฟบนพื้น วิ่งผ่านไฟแล้วสะสมบูสต์ 15 หน่วย ทุก 3 วิ"},"normal":{"name":"ลมหายใจเตา","effect":"กดค้างพ่นไฟเป็นพัด 70° ไกล 13 ม. นานสูงสุด 3 วิ ทำ 200 ดาเมจต่อวิ หากจี้เป้าเดิมครบ 2 วิ จะติดไฟต่ออีก 90","cooldownSec":5},"ultimate":{"name":"เททองเต็มถนน","effect":"เปิดเตา 8 วิ พ่นไฟได้ตลอดโดยไม่รอคูลดาวน์ หักเลี้ยวเพื่อเทลาวาจากด้านข้างเป็นแนวค้าง 5 วิ พื้นร้อนทำ 140 ดาเมจต่อวิ ไม่ซ้อนทับกัน","cost":100},"bonusTrigger":"รักษาเป้าไว้ในเปลวไฟต่อเนื่อง 1.5 วิ","tactic":"เผาแผงกั้นร้านค้าให้เปิดทาง ลัดไปดักหัวขบวนแล้วดริฟต์ลากลาวาปิดทางถอย","counter":"ปล่องทั้งสองเปลี่ยนจากแดงเป็นขาวก่อนเทลาวา แยกออกคนละฝั่งหรือข้ามแนวไฟด้วยทางกระโดด","quote":"ระฆังยังไม่ดัง จะกลับกันแล้วเหรอ","accent":"#ff843e","acceptance":"ขับวนให้ลาวาทับกัน ตรวจว่าอัตราดาเมจพื้นยังเท่าเดิม"},null,null,null,{"id":"rime","number":7,"name":"RIME","title":"ฤดูหนาวติดล้อ","driver":"อานา • ผู้เก็บตัวอย่างน้ำแข็ง","lore":"เธอขนแกนน้ำแข็งที่มีเสียงเมืองเมื่อร้อยปีก่อนอยู่ข้างใน ถ้าหลอดสุดท้ายละลาย จะไม่มีใครจำชายฝั่งเดิมได้","vehicle":"รถสำรวจขั้วโลกยางบอลลูน ถังเย็นข้างรถเปลี่ยนสีตามจำนวนชั้นความเย็น","role":"คุมพื้นที่","hp":1360,"speedKmh":148,"agility":2,"passive":{"name":"ดอกยางขั้วโลก","effect":"เกาะพื้นน้ำแข็งตามปกติและเร่งเร็วขึ้น 20% บนผิวเย็น"},"normal":{"name":"จุดเยือกแข็ง","effect":"กดค้างปล่อยคลื่นเย็นไกล 22 ม. สูงสุด 3 วิ ทุก 0.5 วิ สะสม 1 ชั้นและทำ 45 ดาเมจ ครบ 4 ชั้นแช่แข็ง 1.4 วิ ชนให้แตกเพิ่ม 220 และปลดแข็งทันที","cooldownSec":5.5},"ultimate":{"name":"อ่าวหยุดเวลา","effect":"ปกคลุมพื้นที่รัศมี 26 ม. นาน 8 วิ รถศัตรูไถลและรับความเย็น 1 ชั้นต่อวิ กดซ้ำให้ผืนน้ำแข็งแตก ทำ 350 แก่รถที่แข็งและ 140 แก่คันอื่นในวง แล้วจบสกิล","cost":100},"bonusTrigger":"ทำให้ศัตรูแข็งเต็มคัน","tactic":"แช่ผิวน้ำให้เป็นทางลัดแล้วล่ออีกคันตามมา กดแตกกลางทาง รถที่ตกน้ำจะกลับขึ้นฝั่งพร้อมเสียความเร็ว","counter":"เกล็ดน้ำแข็งขึ้นกระจกทีละมุม บูสต์ออกก่อนครบสี่ชั้น หรือผ่านพื้นไฟเพื่อล้างความเย็น","quote":"ระวังทางลื่นนะ ฉันเพิ่งปูเอง","accent":"#8fe2ff","acceptance":"วางรถแข็งและรถปกติในวงเดียวกัน กดแตกแล้วตรวจ 350 และ 140 ตามลำดับ"},null,{"id":"monsoon","number":9,"name":"MONSOON","title":"คนขับตาพายุ","driver":"ฝน • นักล่าพายุจากระนอง","lore":"เธอได้ยินเสียงพ่ออ่านพยากรณ์จากสถานีที่ถูกทิ้งร้าง ทุกครั้งที่พายุหมุนกลับทิศ สัญญาณจะชัดขึ้น","vehicle":"กระบะยกสูงสีทะเลคาดเหลือง กังหันวงใหญ่ท้ายกระบะเอียงตามพวงมาลัย","role":"คุมพื้นที่","hp":1160,"speedKmh":181,"agility":3,"passive":{"name":"อ่านลม","effect":"หันรถตามแนวคมลมหรือทิศตอนเปิดพายุ จะบูสต์ฟรี 1 วิ ทุก 4 วิ"},"normal":{"name":"สามคมวายุ","effect":"คลิกขวาครั้งเดียว ยิงคมลมตรงตามแนวเล็ง 3 ระลอก ไกล 54 ม. ทะลุรถ ทำดาเมจระลอกละ 90 หยุดเมื่อชนฉาก","cooldownSec":5},"ultimate":{"name":"ตาพายุ","effect":"พายุหมุนตามรถ 9 วิ ยกศัตรูทุกคันในรัศมี 21 ม. และซากให้ลอยวน ทำดาเมจ 65 ต่อวิ เมื่อพายุสลายรถจะตกลงพื้น","cost":100},"bonusTrigger":"ยิงคมลมโดนศัตรูอย่างน้อยหนึ่งคันในชุด","tactic":"เล็งให้รถศัตรูเรียงเป็นแถวแล้วปล่อยคมลมทั้งสาม พุ่งเข้ากลางกลุ่มและกด R เพื่อยกทุกคันขึ้นพร้อมกัน","counter":"หลบออกด้านข้างเมื่อเห็นคมลม หากถูกพายุยกขึ้นยังเล็งยิงสวนได้ SKIPJACK ใช้ท่ากระโดดหนีได้","quote":"ประกาศเตือนแล้วนะ ใครยังตากผ้าอยู่","accent":"#5ee6c9","acceptance":"ทดสอบคมลมสามระลอก เป้าซ้อน กำแพง การยกหลายคันทั้งใกล้และไกล จุดศูนย์กลางตามรถ การตกสู่พื้น และทีม"},null,null,{"id":"skipjack","number":12,"name":"SKIPJACK","title":"ตัวดีดข้ามหลังคา","driver":"เนโต • สตันต์แมนหนังทุนต่ำ","lore":"เขาเคยกระโดดข้ามรถสิบเอ็ดคันโดยกล้องไม่ได้เปิด รอบนี้เขาจ้างคนทั้งสนามถ่ายฉากจบให้","vehicle":"บักกี้โครงเปลือย สปริงสีม่วงสูงเลยซุ้มล้อ ล้อทั้งสี่ยุบพร้อมกันก่อนกระโดด","role":"พลิกเกม","hp":880,"speedKmh":211,"agility":5,"passive":{"name":"ลงสวย","effect":"ลงพื้นครบสี่ล้อหลังลอยนาน 0.6 วิ คืนบูสต์ 25 หน่วย"},"normal":{"name":"ขดสปริง","effect":"กดค้างได้ 1 วิ เพื่อเลือกระยะโดด 8–28 ม. ขณะลอยให้กดซ้ำทิ้งตัว ทำ 240 รอบ 6 ม. ลงตรงหลังคาศัตรูจะดีดขึ้นอีกครั้งฟรีได้หนึ่งครั้ง","cooldownSec":4.5},"ultimate":{"name":"สามจังหวะตกพื้น","effect":"กระโดดต่อกัน 3 ครั้งใน 9 วิ เลือกจุดลงใหม่กลางอากาศได้ทุกครั้ง แรงกระแทกเพิ่มจาก 220 เป็น 320 และ 480 ครั้งสุดท้ายสร้างคลื่นรัศมี 13 ม.","cost":100},"bonusTrigger":"ลงทับรถหรือกระโดดข้ามรถแล้วทำดาเมจตอนลง","tactic":"ขึ้นหลังคาโรงจอดรถแล้วทุบพื้นบางให้ทะลุ ลงชั้นล่างได้ทันที ใช้จังหวะต่อไปกระโดดกลับขึ้นถนน","counter":"เงาวงลงพื้นจะหดก่อนกระแทก รอจนวงเกือบปิดจึงเร่งหนี หลีกเลี่ยงการจอดใต้หลังคาบาง","quote":"กล้องเดินอยู่ใช่ไหม","accent":"#c498ff","acceptance":"เปลี่ยนจุดลงกลางอากาศ ตรวจแรงกระแทกตามลำดับและห้ามกระโดดครั้งที่สี่"},null,null,null,null,null,null];
+const $=id=>document.getElementById(id),floor=Math.floor
+const mobileGame=matchMedia('(any-pointer:coarse)').matches||navigator.maxTouchPoints>0
+const activeRoster=pilots.map((p,i)=>p?i:-1).filter(i=>i>=0).sort((a,b)=>['kiln','rime','skipjack','monsoon'].indexOf(pilots[a].id)-['kiln','rime','skipjack','monsoon'].indexOf(pilots[b].id))
+let waiting=false,ready=false,starting=false,done=0,failed=false
+const launch=$('launch'),original=launch.textContent
+const setLabel=t=>{launch.textContent=t}
+function launchRace(){
+ if(failed){location.reload();return}
+ if(starting)return
+ if(mobileGame&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})
+ waiting=true
+ if(!ready){progress();return}
+ starting=true
+ setLabel('กำลังสร้างฉาก…')
+ $('garage').inert=true
+ removeEventListener('keydown',keyselect)
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  try{
+   const chosen=activeRoster.indexOf(choice),mode=$('raceMode').value
+   $('roster').replaceChildren()
+   $('garage').inert=false
+   launch.textContent=original
+   launch.style.removeProperty('--loaded')
+   launch.classList.remove('loadingRace')
+   window.runDust()
+   if(!location.hash.startsWith('#drive-')){
+    $('roster').children[chosen].click()
+    $('raceMode').value=mode
+    $('raceMode').onchange()
+    launch.onclick()
+   }
+  }catch(e){showGameError(e.message)}
+ }))
+}
+function keyselect(e){
+ if(e.target.tagName==='SELECT')return
+ if(e.code==='Enter'&&e.target.tagName!=='BUTTON')launchRace()
+ if(e.code.startsWith('Arrow')){
+  e.preventDefault()
+  selectPilot(activeRoster[(activeRoster.indexOf(choice)+activeRoster.length+(['ArrowUp','ArrowLeft'].includes(e.code)?-1:1))%activeRoster.length])
+ }
+}
+function progress(){
+ if(failed)return
+ const pct=Math.floor(done*100/(Object.keys(urls).length+1))
+ launch.style.setProperty('--loaded',pct+'%')
+ setLabel(waiting?'กำลังโหลด · '+pct+'%':'ลงสนาม · '+pct+'%')
+}
+function initFast(){
+ if(mobileGame){
+  document.body.classList.add('touch')
+  $('garage').querySelector('.rail span').textContent='แตะเลือกรถ'
+  $('raceMode').querySelector('[value="practice"]').textContent='ฝึกสกิล · เติมเกจ'
+ }
+ launch.classList.add('loadingRace')
+ initGarage()
+ addEventListener('keydown',keyselect)
+ progress()
+ performance.mark('garage-interactive')
+ requestAnimationFrame(()=>requestAnimationFrame(loadTrack))
+}
+async function loadTrack(){
+ window.gameImages={}
+ const queue=Object.entries(urls)
+ const script=new Promise((resolve,reject)=>{
+  const s=document.createElement('script')
+  s.src=engine;s.onload=()=>{done++;progress();resolve()};s.onerror=reject
+  document.head.append(s)
+ })
+ async function worker(){
+  while(queue.length&&!failed){
+   const [key,url]=queue.shift(),image=new Image()
+   image.decoding='async'
+   image.src=mobileGame?'./lite-'+key+'.webp':url
+   try{await image.decode()}catch{image.src=url;await image.decode()}
+   window.gameImages[key]=image;done++;progress()
+  }
+ }
+ try{
+  await Promise.all([script,...Array.from({length:mobileGame?3:6},worker)])
+  ready=true;setLabel(original);launch.classList.remove('loadingRace')
+  if(waiting)launchRace()
+ }catch{
+  failed=true;launch.classList.remove('loadingRace');setLabel('ลองโหลดอีกครั้ง')
+ }
+}
+let choice=activeRoster[0],raceMode='battle',started=false
+const sheetPos=[[0,47,98],[0,49.8,100],[0,50,100],[0,50,100],[0,50,100],[0,50,100]]
+function imageFor(el,i){el.classList.add('a'+floor(i/3));el.style.backgroundPosition='center '+sheetPos[floor(i/3)][i%3]+'%'}
+function selectPilot(i){
+ if(!activeRoster.includes(i))i=activeRoster[0]
+ choice=i;let p=pilots[i]
+ $('garage').style.setProperty('--paint',p.accent)
+ $('count').textContent=String(activeRoster.indexOf(i)+1).padStart(2,'0')
+ $('portrait').className='';imageFor($('portrait'),i)
+ $('crew').innerHTML='<h2>'+p.name+'</h2><div><b>'+p.driver+'</b><span>'+p.title+'　 /　'+p.role+'</span></div>'
+ $('stats').innerHTML='HP　<b>'+p.hp+'</b> ความเร็ว　<b>'+p.speedKmh+' KM/H</b> ความคล่องตัว　<b>'+p.agility+' / 5</b>'
+ $('bio').textContent=p.lore+'　“'+p.quote+'”'
+ $('skills').innerHTML=[p.passive,p.normal,p.ultimate].map((k,j)=>'<div><span class="badge">'+['P','S','U'][j]+'</span><div><b>'+k.name+(j===1?' · '+k.cooldownSec+' วิ':j===2?' · R':'')+'</b>'+k.effect+'</div></div>').join('')+'<div class="trigger">+12　'+p.bonusTrigger+'</div><div><span>TIP</span>'+p.tactic+'</div><div><span>รับมือ</span>'+p.counter+'</div>'
+ $('dossier').scrollTop=0
+ Array.from($('roster').children).forEach((e,j)=>{e.classList.toggle('active',i===activeRoster[j]);e.setAttribute('aria-pressed',i===activeRoster[j])})
+}
+function initGarage(){
+ for(let i of activeRoster){let p=pilots[i]
+  let btn=document.createElement('button');btn.className='card';btn.style.setProperty('--car',p.accent)
+  btn.innerHTML='<div class="thumb"></div><b>'+p.name+'<span>'+String(activeRoster.indexOf(i)+1).padStart(2,'0')+'</span></b>'
+  imageFor(btn.firstChild,i);btn.onclick=()=>{selectPilot(i);btn.blur()};if(!mobileGame)btn.ondblclick=launchRace;$('roster').append(btn)
+ }
+ $('launch').onclick=launchRace
+ $('load').hidden=true;selectPilot(activeRoster[0])
+ if(location.hash.startsWith('#drive-')){let [,i,m]=location.hash.split('-');selectPilot(Number(i));$('raceMode').value=m;launchRace()}
+ else if(location.hash==='#explore')$('raceMode').value='explore'
+ syncModes()
+}
+// Timed solo rounds. Driver objects survive respawns, but their skill state does not.
+const ROUND_LENGTH=180
+const matchNames={deathmatch:'DEATHMATCH',royale:'BATTLE ROYALE'}
+let match=null,finished=false
+const roundClock=seconds=>String(floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+function syncModes(){
+ const mode=$('raceMode').value
+ for(let btn of document.querySelectorAll('[data-match]'))btn.setAttribute('aria-pressed',btn.dataset.match===mode)
+ $('modeRule').textContent=mode==='deathmatch'?'03:00   /   เกิดได้ไม่จำกัด • คิลมากที่สุดชนะ':mode==='royale'?'03:00   /   ชีวิตเดียว • หมดเวลาแล้วเลือดลดจนเหลือคันสุดท้าย':'โหมดไม่จับเวลา'
+}
+for(let btn of document.querySelectorAll('[data-match]'))btn.onclick=()=>{
+ $('raceMode').value=btn.dataset.match;syncModes();btn.blur()
+}
+$('raceMode').onchange=syncModes
+
+initFast()
+})()</script><!-- Three.js
+The MIT License
+
+Copyright © 2010-2025 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+ --></body></html>
